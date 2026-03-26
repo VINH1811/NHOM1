@@ -229,7 +229,7 @@ export class Dropdown extends Component {
         }
 
         // Emitted by direct siblings ?
-        if (args.emitter.el.parentElement === this.el.parentElement) {
+        if (this.el && args.emitter.el && args.emitter.el.parentElement === this.el.parentElement) {
             // Sync the group status
             this.state.groupIsOpen = args.newState.groupIsOpen;
 

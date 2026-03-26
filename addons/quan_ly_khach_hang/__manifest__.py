@@ -16,7 +16,7 @@
     'category': 'Sales',
     'version': '0.1',
 
-    'depends': ['base', 'nhan_su'],
+    'depends': ['base', 'nhan_su', 'mail'],
 
     'data': [
         'security/ir.model.access.csv',

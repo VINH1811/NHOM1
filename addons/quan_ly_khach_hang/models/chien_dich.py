@@ -4,12 +4,13 @@ from odoo import models, fields, api
 
 class ChienDich(models.Model):
     _name = 'chien_dich'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Chiến dịch Marketing'
     _rec_name = 'ten_chien_dich'
     _order = 'ngay_bat_dau desc'
 
-    ma_chien_dich = fields.Char("Mã chiến dịch", readonly=True, copy=False)
-    ten_chien_dich = fields.Char("Tên chiến dịch", required=True)
+    ma_chien_dich = fields.Char("Mã chiến dịch", readonly=True, copy=False, tracking=True)
+    ten_chien_dich = fields.Char("Tên chiến dịch", required=True, tracking=True)
     
     # Loại chiến dịch
     loai_chien_dich = fields.Selection([
@@ -46,7 +47,7 @@ class ChienDich(models.Model):
         ('tam_dung', 'Tạm dừng'),
         ('ket_thuc', 'Kết thúc'),
         ('huy', 'Hủy')
-    ], string="Trạng thái", default='ke_hoach', required=True)
+    ], string="Trạng thái", default='ke_hoach', required=True, tracking=True)
     
     # Người phụ trách
     nguoi_phu_trach_id = fields.Many2one('nhan_vien', string="Người phụ trách")
@@ -55,6 +56,7 @@ class ChienDich(models.Model):
     noi_dung = fields.Html("Nội dung chiến dịch")
     ket_qua = fields.Text("Kết quả đạt được")
     ghi_chu = fields.Text("Ghi chú")
+    color = fields.Integer("Màu sắc")
     
     # Danh sách khách hàng tham gia
     khach_hang_ids = fields.Many2many('khach_hang', string="Khách hàng tham gia")

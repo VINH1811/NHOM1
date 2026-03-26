@@ -6,7 +6,7 @@
     "category": "Tools",
     "author": "Demo",
     "license": "LGPL-3",
-    "depends": ["base", "nhan_su"],
+    "depends": ["base", "nhan_su", "mail"],
     "data": [
         "security/ir.model.access.csv",
         "views/chatbot_views.xml",

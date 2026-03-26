@@ -8,12 +8,13 @@ _logger = logging.getLogger(__name__)
 
 class CongViec(models.Model):
     _name = 'cong_viec'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Quản lý công việc và tương tác khách hàng'
     _rec_name = 'tieu_de'
     _order = 'ngay_bat_dau desc'
 
-    ma_cong_viec = fields.Char("Mã công việc", readonly=True, copy=False)
-    tieu_de = fields.Char("Tiêu đề", required=True)
+    ma_cong_viec = fields.Char("Mã công việc", readonly=True, copy=False, tracking=True)
+    tieu_de = fields.Char("Tiêu đề", required=True, tracking=True)
     
     # Loại công việc
     loai_cong_viec = fields.Selection([
@@ -23,11 +24,11 @@ class CongViec(models.Model):
         ('gap_mat', 'Gặp mặt'),
         ('email', 'Email'),
         ('khac', 'Khác')
-    ], string="Loại công việc", required=True, default='goi_dien')
+    ], string="Loại công việc", required=True, default='goi_dien', tracking=True)
     
     # Thông tin khách hàng
-    khach_hang_id = fields.Many2one('khach_hang', string="Khách hàng", required=True)
-    du_an_id = fields.Many2one('du_an', string="Dự án")
+    khach_hang_id = fields.Many2one('khach_hang', string="Khách hàng", required=True, tracking=True)
+    du_an_id = fields.Many2one('du_an', string="Dự án", tracking=True)
     
     # Thời gian
     ngay_bat_dau = fields.Datetime("Ngày bắt đầu", default=fields.Datetime.now)
@@ -38,9 +39,10 @@ class CongViec(models.Model):
     trang_thai = fields.Selection([
         ('moi', 'Mới'),
         ('dang_thuc_hien', 'Đang thực hiện'),
+        ('cho_xac_nhan', 'Chờ xác nhận'),
         ('hoan_thanh', 'Hoàn thành'),
         ('huy', 'Hủy')
-    ], string="Trạng thái", default='moi', required=True)
+    ], string="Trạng thái", default='moi', required=True, tracking=True)
     
     # Mức độ ưu tiên
     muc_do_uu_tien = fields.Selection([
@@ -48,11 +50,11 @@ class CongViec(models.Model):
         ('trung_binh', 'Trung bình'),
         ('cao', 'Cao'),
         ('khan_cap', 'Khẩn cấp')
-    ], string="Mức độ ưu tiên", default='trung_binh')
+    ], string="Mức độ ưu tiên", default='trung_binh', tracking=True)
     
     # Phòng ban phụ trách & nhân viên được gán tự động
-    phong_ban_phu_trach_id = fields.Many2one('phong_ban', string="Phòng ban phụ trách", required=True)
-    nguoi_thuc_hien_id = fields.Many2one('nhan_vien', string="Nhân viên được gán", readonly=True)
+    phong_ban_phu_trach_id = fields.Many2one('phong_ban', string="Phòng ban phụ trách", required=True, tracking=True)
+    nguoi_thuc_hien_id = fields.Many2one('nhan_vien', string="Nhân viên được gán", readonly=True, tracking=True)
     
     # Nội dung công việc
     mo_ta = fields.Text("Mô tả")
@@ -69,6 +71,7 @@ class CongViec(models.Model):
     
     # Ghi chú
     ghi_chu = fields.Text("Ghi chú")
+    color = fields.Integer("Màu sắc")
     
     # Google Calendar Integration
     google_calendar_event_id = fields.Char("Google Calendar Event ID", readonly=True, copy=False)
@@ -174,6 +177,10 @@ class CongViec(models.Model):
     def action_huy(self):
         """Hủy công việc"""
         self.write({'trang_thai': 'huy'})
+    
+    def action_gui_xac_nhan(self):
+        """Gửi xác nhận hoàn thành"""
+        self.write({'trang_thai': 'cho_xac_nhan'})
     
     def _sync_google_calendar_event(self):
         """Đồng bộ công việc với Google Calendar"""

@@ -4,13 +4,14 @@ from odoo import models, fields, api
 
 class DuAn(models.Model):
     _name = 'du_an'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Dự án'
     _rec_name = 'ten_du_an'
     _order = 'ngay_bat_dau desc'
 
-    ma_du_an = fields.Char("Mã dự án", readonly=True, copy=False)
-    ten_du_an = fields.Char("Tên dự án", required=True)
-    khach_hang_id = fields.Many2one('khach_hang', string="Khách hàng", required=True)
+    ma_du_an = fields.Char("Mã dự án", readonly=True, copy=False, tracking=True)
+    ten_du_an = fields.Char("Tên dự án", required=True, tracking=True)
+    khach_hang_id = fields.Many2one('khach_hang', string="Khách hàng", required=True, tracking=True)
     
     # Thời gian
     ngay_bat_dau = fields.Date("Ngày bắt đầu", required=True)
@@ -27,14 +28,15 @@ class DuAn(models.Model):
     trang_thai = fields.Selection([
         ('ke_hoach', 'Kế hoạch'),
         ('dang_tien_hanh', 'Đang tiến hành'),
+        ('cho_xac_nhan', 'Chờ xác nhận'),
         ('tam_dung', 'Tạm dừng'),
         ('hoan_thanh', 'Hoàn thành'),
         ('huy', 'Hủy')
-    ], string="Trạng thái", default='ke_hoach', required=True)
+    ], string="Trạng thái", default='ke_hoach', required=True, tracking=True)
     
     # Phòng ban phụ trách & nhân viên được gán tự động
-    phong_ban_id = fields.Many2one('phong_ban', string="Phòng ban phụ trách", required=True)
-    nguoi_phu_trach_id = fields.Many2one('nhan_vien', string="Nhân viên được gán", readonly=True)
+    phong_ban_id = fields.Many2one('phong_ban', string="Phòng ban phụ trách", required=True, tracking=True)
+    nguoi_phu_trach_id = fields.Many2one('nhan_vien', string="Nhân viên được gán", readonly=True, tracking=True)
     
     # Công việc liên quan
     cong_viec_ids = fields.One2many('cong_viec', 'du_an_id', string="Công việc")
@@ -44,6 +46,7 @@ class DuAn(models.Model):
     
     # Ghi chú
     ghi_chu = fields.Text("Ghi chú")
+    color = fields.Integer("Màu sắc")
 
     @api.onchange('phong_ban_id')
     def _onchange_phong_ban(self):
@@ -80,6 +83,9 @@ class DuAn(models.Model):
     
     def action_huy(self):
         self.write({'trang_thai': 'huy'})
+
+    def action_gui_xac_nhan(self):
+        self.write({'trang_thai': 'cho_xac_nhan'})
 
     def write(self, vals):
         # Nếu đổi phòng ban và chưa có người, tự gán lại

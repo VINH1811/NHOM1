@@ -19,11 +19,12 @@ class ChatbotNoiQuyMessage(models.Model):
 
 class ChatbotNoiQuyChat(models.Model):
     _name = "chatbot.noiquy.chat"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = "Chatbot Nội Quy (Groq)"
     _order = "id desc"
 
     question = fields.Text(string="Câu hỏi", required=True)
-    answer = fields.Text(string="Trả lời", readonly=True)
+    answer = fields.Html(string="Trả lời", readonly=True)
     last_error = fields.Text(string="Lỗi (nếu có)", readonly=True)
 
     # Model Groq mặc định (llama-3.1-8b-instant - nhanh và nhẹ)
@@ -122,7 +123,6 @@ class ChatbotNoiQuyChat(models.Model):
 
             try:
                 rec.answer = rec._call_groq(prompt_text=prompt, system_text=system_text)
-                rec.answer = rec._clean_markdown(rec.answer)
             except Exception as e:
                 rec.answer = False
                 rec.last_error = str(e)

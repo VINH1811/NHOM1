@@ -4,29 +4,37 @@ import unicodedata
 
 class NhanVien(models.Model):
     _name = 'nhan_vien'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Bảng chứa thông tin nhân viên'
 
-    ma_dinh_danh = fields.Char("Mã định danh", readonly=True, copy=False)
-    ho_ten_dem = fields.Char("Họ và tên đệm", required=True)
-    ten = fields.Char("Tên", required=True)
+    ma_dinh_danh = fields.Char("Mã định danh", readonly=True, copy=False, tracking=True)
+    ho_ten_dem = fields.Char("Họ và tên đệm", required=True, tracking=True)
+    ten = fields.Char("Tên", required=True, tracking=True)
     ho_ten_day_du = fields.Char("Họ tên đầy đủ", compute="_compute_ho_ten_day_du", store=True)
-    chuc_vu = fields.Char("Chức vụ")
-    ngay_sinh = fields.Date("Ngày sinh")
-    que_quan = fields.Char("Quê quán")
-    email = fields.Char("Email")
+    chuc_vu_id = fields.Many2one('chuc_vu', string="Chức vụ", tracking=True)
+    ngay_sinh = fields.Date("Ngày sinh", tracking=True)
+    que_quan = fields.Char("Quê quán", tracking=True)
+    email = fields.Char("Email", tracking=True)
     gioi_tinh = fields.Selection([
         ('nam', 'Nam'),
         ('nu', 'Nữ'),
         ('khac', 'Khác')
     ], string="Giới tính")
-    so_dien_thoai = fields.Char("Số điện thoại")
-    phong_ban_id = fields.Many2one('phong_ban', string="Phòng ban")
+    so_dien_thoai = fields.Char("Số điện thoại", tracking=True)
+    phong_ban_id = fields.Many2one('phong_ban', string="Phòng ban", tracking=True)
+    active = fields.Boolean("Đang hoạt động", default=True, tracking=True)
+    image_1920 = fields.Image("Ảnh chân dung", max_width=1920, max_height=1920)
+    image_128 = fields.Image("Avatar", related="image_1920", max_width=128, max_height=128, store=True)
+
+    # Quan hệ mới
+    lich_su_cong_tac_ids = fields.One2many('lich_su_cong_tac', 'nhan_vien_id', string="Lịch sử công tác")
+    chung_chi_ids = fields.One2many('chung_chi_bang_cap', 'nhan_vien_id', string="Chứng chỉ & Bằng cấp")
 
     @api.depends('ho_ten_dem', 'ten')
     def _compute_ho_ten_day_du(self):
         """Tính toán họ tên đầy đủ"""
         for record in self:
-            record.ho_ten_day_du = f"{record.ho_ten_dem} {record.ten}".strip()
+            record.ho_ten_day_du = f"{record.ho_ten_dem or ''} {record.ten or ''}".strip()
 
     def name_get(self):
         """Hiển thị họ tên đầy đủ trong dropdown"""
@@ -67,6 +75,8 @@ class NhanVien(models.Model):
 
     @api.model
     def create(self, vals):
+        if vals.get('gioi_tinh'):
+            vals['gioi_tinh'] = vals['gioi_tinh'].lower()
         if vals.get('ho_ten_dem') and vals.get('ten'):
             # Bỏ dấu và tạo mã từ họ tên đệm + tên
             ho_ten_dem_khong_dau = self._remove_accents(vals['ho_ten_dem'])
@@ -87,4 +97,18 @@ class NhanVien(models.Model):
             vals['ma_dinh_danh'] = ma_dinh_danh
         
         return super(NhanVien, self).create(vals)
+
+
+# Các mô hình tạm thời để tránh lỗi Registry khi Odoo dọn dẹp dữ liệu cũ đã bị xóa
+class DanhSachChungChiBangCap(models.Model):
+    _name = 'danh_sach_chung_chi_bang_cap'
+    _description = 'Mô hình tạm thời - Dọn dẹp'
+
+class QuanLyVanBanDi(models.Model):
+    _name = 'quanly.vanban.di'
+    _description = 'Mô hình tạm thời - Dọn dẹp'
+
+class QuanLyVanBanDen(models.Model):
+    _name = 'quanly.vanban.den'
+    _description = 'Mô hình tạm thời - Dọn dẹp'
 

@@ -16,7 +16,7 @@
     'category': 'Productivity',
     'version': '0.1',
 
-    'depends': ['base', 'nhan_su', 'quan_ly_khach_hang', 'google_calendar'],
+    'depends': ['base', 'nhan_su', 'quan_ly_khach_hang', 'google_calendar', 'mail'],
 
     'data': [
         'security/ir.model.access.csv',

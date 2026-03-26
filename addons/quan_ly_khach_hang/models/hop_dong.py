@@ -4,13 +4,14 @@ from odoo import models, fields, api
 
 class HopDong(models.Model):
     _name = 'hop_dong'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Quản lý hợp đồng khách hàng'
     _rec_name = 'so_hop_dong'
     _order = 'ngay_ky desc'
 
-    so_hop_dong = fields.Char("Số hợp đồng", required=True, copy=False)
-    ten_hop_dong = fields.Char("Tên hợp đồng", required=True)
-    khach_hang_id = fields.Many2one('khach_hang', string="Khách hàng", required=True)
+    so_hop_dong = fields.Char("Số hợp đồng", required=True, copy=False, tracking=True)
+    ten_hop_dong = fields.Char("Tên hợp đồng", required=True, tracking=True)
+    khach_hang_id = fields.Many2one('khach_hang', string="Khách hàng", required=True, tracking=True)
     
     # Thông tin hợp đồng
     loai_hop_dong = fields.Selection([
@@ -41,7 +42,7 @@ class HopDong(models.Model):
         ('dang_thuc_hien', 'Đang thực hiện'),
         ('hoan_thanh', 'Hoàn thành'),
         ('huy', 'Hủy')
-    ], string="Trạng thái", default='nhap', required=True)
+    ], string="Trạng thái", default='nhap', required=True, tracking=True)
     
     # Người ký
     nguoi_dai_dien = fields.Char("Người đại diện công ty")
@@ -51,6 +52,7 @@ class HopDong(models.Model):
     noi_dung = fields.Text("Nội dung hợp đồng")
     dieu_khoan = fields.Text("Điều khoản")
     ghi_chu = fields.Text("Ghi chú")
+    color = fields.Integer("Màu sắc")
     
     # File đính kèm
     file_hop_dong = fields.Binary("File hợp đồng")

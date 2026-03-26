@@ -5,58 +5,52 @@
             <field name="name">cong_viec.form</field>
             <field name="model">cong_viec</field>
             <field name="arch" type="xml">
-                <form>
+                <form class="o_premium_form">
                     <header>
                         <button name="action_bat_dau" string="Bắt đầu" type="object" 
-                                class="btn-primary" attrs="{'invisible': [('trang_thai', '!=', 'moi')]}"/>
-                        <button name="action_hoan_thanh" string="Hoàn thành" type="object" 
-                                class="btn-success" attrs="{'invisible': [('trang_thai', '=', 'hoan_thanh')]}"/>
+                                class="btn-primary" attrs="{'invisible': [('trang_thai', '!=', 'moi')]}" icon="fa-play"/>
+                        <button name="action_gui_xac_nhan" string="Gửi xác nhận" type="object" 
+                                class="btn-info" attrs="{'invisible': [('trang_thai', '!=', 'dang_thuc_hien')]}" icon="fa-paper-plane"/>
+                        <button name="action_hoan_thanh" string="Xác nhận hoàn thành" type="object" 
+                                class="btn-success" attrs="{'invisible': [('trang_thai', '!=', 'cho_xac_nhan')]}" icon="fa-check"/>
                         <button name="action_huy" string="Hủy" type="object" 
                                 class="btn-danger" attrs="{'invisible': [('trang_thai', 'in', ['hoan_thanh', 'huy'])]}"/>
-                        <button name="action_sync_google_calendar" string="Đồng bộ Google Calendar" type="object" 
-                                class="btn-info" attrs="{'invisible': [('sync_to_google_calendar', '=', False)]}"
-                                icon="fa-calendar"/>
-                        <field name="trang_thai" widget="statusbar"/>
+                        <field name="trang_thai" widget="statusbar" statusbar_visible="moi,dang_thuc_hien,cho_xac_nhan,hoan_thanh"/>
                     </header>
                     <sheet>
                         <div class="oe_title">
-                            <h1>
-                                <field name="tieu_de" placeholder="Tiêu đề công việc"/>
-                            </h1>
+                            <span class="o_stat_text">Task Management</span>
+                            <h1><field name="tieu_de" placeholder="Tiêu đề công việc..."/></h1>
                         </div>
                         <group>
-                            <group string="Thông tin cơ bản">
-                                <field name="ma_cong_viec"/>
-                                <field name="loai_cong_viec"/>
-                                <field name="khach_hang_id"/>
+                            <group string="Chi tiết công việc" class="o_premium_group">
+                                <field name="ma_cong_viec" readonly="1"/>
+                                <field name="loai_cong_viec" widget="selection"/>
+                                <field name="khach_hang_id" options="{'no_create': True}"/>
+                                <field name="muc_do_uu_tien" widget="priority"/>
+                            </group>
+                            <group string="Phụ trách &amp; Thời gian">
                                 <field name="phong_ban_phu_trach_id"/>
                                 <field name="nguoi_thuc_hien_id" readonly="1"/>
-                                <field name="muc_do_uu_tien"/>
-                            </group>
-                            <group string="Thời gian">
                                 <field name="ngay_bat_dau"/>
                                 <field name="ngay_hoan_thanh"/>
-                                <field name="thoi_luong"/>
-                            </group>
-                            <group string="Google Calendar">
-                                <field name="sync_to_google_calendar"/>
-                                <field name="google_calendar_event_id" attrs="{'invisible': [('google_calendar_event_id', '=', False)]}"/>
-                                <field name="last_sync_date" attrs="{'invisible': [('last_sync_date', '=', False)]}"/>
                             </group>
                         </group>
-                        <group string="Thông tin báo giá" attrs="{'invisible': [('loai_cong_viec', '!=', 'gui_bao_gia')]}">
-                            <field name="gia_tri_bao_gia"/>
-                            <field name="trang_thai_bao_gia"/>
-                        </group>
-                        <group string="Mô tả">
-                            <field name="mo_ta" nolabel="1"/>
-                        </group>
-                        <group string="Kết quả">
-                            <field name="ket_qua" nolabel="1"/>
-                        </group>
-                        <group string="Ghi chú">
-                            <field name="ghi_chu" nolabel="1"/>
-                        </group>
+                        <notebook>
+                            <page string="Mô tả &amp; Kết quả" name="description">
+                                <group>
+                                    <field name="mo_ta" placeholder="Mô tả chi tiết công việc..."/>
+                                    <field name="ket_qua" placeholder="Kết quả thực hiện..."/>
+                                </group>
+                            </page>
+                            <page string="Cấu hình Google" name="google">
+                                <group>
+                                    <field name="sync_to_google_calendar" widget="boolean_toggle"/>
+                                    <field name="google_calendar_event_id" readonly="1"/>
+                                    <field name="last_sync_date" readonly="1"/>
+                                </group>
+                            </page>
+                        </notebook>
                     </sheet>
                 </form>
             </field>
@@ -89,22 +83,28 @@
             <field name="name">cong_viec.kanban</field>
             <field name="model">cong_viec</field>
             <field name="arch" type="xml">
-                <kanban default_group_by="trang_thai">
-                    <field name="ma_cong_viec"/>
+                <kanban default_group_by="trang_thai" class="o_premium_kanban" sample="1">
                     <field name="tieu_de"/>
-                    <field name="loai_cong_viec"/>
                     <field name="khach_hang_id"/>
-                    <field name="phong_ban_phu_trach_id"/>
                     <field name="muc_do_uu_tien"/>
-                    <field name="ngay_bat_dau"/>
                     <templates>
                         <t t-name="kanban-box">
-                            <div class="oe_kanban_card">
+                            <div t-attf-class="oe_kanban_global_click o_premium_card">
                                 <div class="oe_kanban_content">
-                                    <strong><field name="tieu_de"/></strong>
-                                    <div>Khách hàng: <field name="khach_hang_id"/></div>
-                                    <div>Loại: <field name="loai_cong_viec"/></div>
-                                    <div>Mã: <field name="ma_cong_viec"/></div>
+                                    <div class="o_kanban_record_top">
+                                        <b class="o_premium_title"><field name="tieu_de"/></b>
+                                    </div>
+                                    <div class="o_premium_subtitle">
+                                        <i class="fa fa-user mr-1"/> <field name="khach_hang_id"/>
+                                    </div>
+                                    <div class="o_kanban_record_bottom mt-2">
+                                        <div class="oe_kanban_bottom_left">
+                                            <field name="muc_do_uu_tien" widget="priority"/>
+                                        </div>
+                                        <div class="oe_kanban_bottom_right">
+                                            <field name="loai_cong_viec" widget="label_selection" options="{'classes': {'goi_dien': 'info', 'gui_bao_gia': 'success', 'lich_hen': 'warning'}}"/>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </t>

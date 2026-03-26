@@ -4,13 +4,14 @@ from odoo import models, fields, api
 
 class XuLyKhieuNai(models.Model):
     _name = 'xu_ly_khieu_nai'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Xử lý khiếu nại khách hàng'
     _rec_name = 'tieu_de_khieu_nai'
     _order = 'ngay_khieu_nai desc'
 
-    ma_khieu_nai = fields.Char("Mã khiếu nại", readonly=True, copy=False)
-    tieu_de_khieu_nai = fields.Char("Tiêu đề khiếu nại", required=True)
-    khach_hang_id = fields.Many2one('khach_hang', string="Khách hàng", required=True)
+    ma_khieu_nai = fields.Char("Mã khiếu nại", readonly=True, copy=False, tracking=True)
+    tieu_de_khieu_nai = fields.Char("Tiêu đề khiếu nại", required=True, tracking=True)
+    khach_hang_id = fields.Many2one('khach_hang', string="Khách hàng", required=True, tracking=True)
     
     # Thời gian
     ngay_khieu_nai = fields.Datetime("Ngày khiếu nại", default=fields.Datetime.now, required=True)
@@ -27,7 +28,7 @@ class XuLyKhieuNai(models.Model):
         ('gia_ca', 'Giá cả'),
         ('dich_vu_khach_hang', 'Dịch vụ khách hàng'),
         ('khac', 'Khác')
-    ], string="Loại khiếu nại", required=True, default='khac')
+    ], string="Loại khiếu nại", required=True, default='khac', tracking=True)
     
     # Mức độ ưu tiên
     muc_do_uu_tien = fields.Selection([
@@ -35,7 +36,7 @@ class XuLyKhieuNai(models.Model):
         ('trung_binh', 'Trung bình'),
         ('cao', 'Cao'),
         ('rat_cao', 'Rất cao')
-    ], string="Mức độ ưu tiên", default='trung_binh')
+    ], string="Mức độ ưu tiên", default='trung_binh', tracking=True)
     
     # Trạng thái
     trang_thai = fields.Selection([
@@ -44,10 +45,10 @@ class XuLyKhieuNai(models.Model):
         ('da_phan_hoi', 'Đã phản hồi'),
         ('hoan_thanh', 'Hoàn thành'),
         ('tu_choi', 'Từ chối')
-    ], string="Trạng thái", default='moi', required=True)
+    ], string="Trạng thái", default='moi', required=True, tracking=True)
     
     # Người xử lý
-    nguoi_xu_ly_id = fields.Many2one('nhan_vien', string="Người xử lý")
+    nguoi_xu_ly_id = fields.Many2one('nhan_vien', string="Người xử lý", tracking=True)
     
     # Xử lý
     phan_hoi_xu_ly = fields.Text("Phản hồi xử lý")
@@ -59,11 +60,12 @@ class XuLyKhieuNai(models.Model):
         ('tu_choi', 'Từ chối'),
         ('phan_nua', 'Phân nửa'),
         ('cho_xac_nhan', 'Chờ xác nhận')
-    ], string="Kết quả xử lý")
+    ], string="Kết quả xử lý", tracking=True)
     
     # Bồi thường
     so_tien_boi_thuong = fields.Float("Số tiền bồi thường")
     ghi_chu = fields.Text("Ghi chú")
+    color = fields.Integer("Màu sắc")
 
     @api.model
     def create(self, vals):

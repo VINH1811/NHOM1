@@ -3,13 +3,14 @@ from odoo import models, fields, api
 
 
 class PhongBan(models.Model):
-    _name: str = 'phong_ban'
-    _description: str = 'Bảng chứa thông tin phòng ban'
-    _rec_name: str = 'ten_phong_ban'
-    _order: str = 'ma_phong_ban'
+    _name = 'phong_ban'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _description = 'Bảng chứa thông tin phòng ban'
+    _rec_name = 'ten_phong_ban'
+    _order = 'ma_phong_ban'
 
-    ma_phong_ban = fields.Char("Mã phòng ban", readonly=True, copy=False)
-    ten_phong_ban = fields.Char("Tên phòng ban", required=True)
+    ma_phong_ban = fields.Char("Mã phòng ban", readonly=True, copy=False, tracking=True)
+    ten_phong_ban = fields.Char("Tên phòng ban", required=True, tracking=True)
     mo_ta = fields.Text("Mô tả")
     so_luong_nhan_vien = fields.Integer("Số lượng nhân viên", compute="_compute_so_luong_nhan_vien", store=True)
     nhan_vien_ids = fields.One2many('nhan_vien', 'phong_ban_id', string="Nhân viên")

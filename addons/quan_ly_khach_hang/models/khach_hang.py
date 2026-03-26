@@ -5,19 +5,20 @@ import unicodedata
 
 class KhachHang(models.Model):
     _name = 'khach_hang'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Quản lý thông tin khách hàng'
     _rec_name = 'ten_khach_hang'
 
-    ma_khach_hang = fields.Char("Mã khách hàng", readonly=True, copy=False)
-    ten_khach_hang = fields.Char("Tên khách hàng", required=True)
+    ma_khach_hang = fields.Char("Mã khách hàng", readonly=True, copy=False, tracking=True)
+    ten_khach_hang = fields.Char("Tên khách hàng", required=True, tracking=True)
     loai_khach_hang = fields.Selection([
         ('ca_nhan', 'Cá nhân'),
         ('doanh_nghiep', 'Doanh nghiệp')
     ], string="Loại khách hàng", default='ca_nhan', required=True)
     
     # Thông tin liên hệ
-    email = fields.Char("Email")
-    so_dien_thoai = fields.Char("Số điện thoại", required=True)
+    email = fields.Char("Email", tracking=True)
+    so_dien_thoai = fields.Char("Số điện thoại", required=True, tracking=True)
     dia_chi = fields.Text("Địa chỉ")
     ngay_sinh = fields.Date("Ngày sinh")
     
@@ -30,14 +31,17 @@ class KhachHang(models.Model):
         ('da_lien_he', 'Đã liên hệ'),
         ('dang_dam_phan', 'Đang đàm phán'),
         ('thanh_cong', 'Thành công'),
-        ('that_bai', 'Thất bại')
-    ], string="Trạng thái", default='tiem_nang')
+        ('that_bai', 'Thất bai')
+    ], string="Trạng thái", default='tiem_nang', tracking=True)
     
     # Người phụ trách
-    nguoi_phu_trach_id = fields.Many2one('nhan_vien', string="Người phụ trách")
+    nguoi_phu_trach_id = fields.Many2one('nhan_vien', string="Người phụ trách", tracking=True)
     
     # Ghi chú
     ghi_chu = fields.Text("Ghi chú")
+    color = fields.Integer("Màu sắc")
+    image_1920 = fields.Image("Ảnh đại diện", max_width=1920, max_height=1920)
+    image_128 = fields.Image("Ảnh thu nhỏ", related="image_1920", max_width=128, max_height=128, store=True)
     
     def _remove_accents(self, text):
         """Bỏ dấu tiếng Việt"""
